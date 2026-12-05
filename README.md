@@ -1,3 +1,3 @@
 # aoc
 Advent of Code
-rust & haskell
+rust, haskell & lean

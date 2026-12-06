@@ -9,9 +9,9 @@ https://adventofcode.com/2026/day/2
 namespace Aoc.Y26.Day02
 
 
-structure Pointer where
-  pos : Fin 6 := 0
-  cnt : Nat   := 0
+structure Pos where
+  curr : Fin 6 := 0
+  dist : Nat   := 0
 
 def colors : Vector Char 6 := #v['r', 'o', 'y', 'g', 'b', 'v']
 
@@ -20,27 +20,27 @@ def toPositions (input: String) : Array (Fin 6) :=
   |>.filterMap colors.finIdxOf?
   |>.toArray
 
-def delta (curr next : Fin 6) : Nat :=
+def Δ (curr next : Fin 6) : Nat :=
   (next - curr - 1).val + 1
 
 /-- Part 1. -/
 def part1 (input : String) : String :=
   toPositions input
-  |>.foldl (λ acc next => ⟨ next, acc.cnt + delta acc.pos next ⟩) ({}: Pointer)
-  |>.cnt |> toString
+  |>.foldl (λ s next => ⟨ next, s.dist + Δ s.curr next ⟩) ({}: Pos)
+  |>.dist |> toString
 
 #guard part1 "obbvb" == "16"
 
-structure State (k : Nat) extends Pointer where
-  rem : Vector (Fin 6) k
+structure Route (k : Nat) extends Pos where
+  tail : Vector (Fin 6) k
 
-def step {k : Nat} (s : State (k + 1)) : State k :=
-  let idx := List.finRange (k + 1) |>.foldl 
-    (λ best i => if delta s.pos s.rem[i] > delta s.pos s.rem[best] then i else best) 0
+def step {k : Nat} (s : Route (k + 1)) : Route k :=
+  let furthest := List.finRange (k + 1) |>.foldl 
+    (λ best i => if Δ s.curr s.tail[i] > Δ s.curr s.tail[best] then i else best) 0
   { 
-    pos := s.rem[idx],
-    rem := s.rem.eraseIdx idx
-    cnt := s.cnt + delta s.pos s.rem[idx]
+    curr := s.tail[furthest],
+    tail := s.tail.eraseIdx furthest
+    dist := s.dist + Δ s.curr s.tail[furthest]
   }
 
 def Nat.descend
@@ -51,12 +51,30 @@ def Nat.descend
   | _ + 1, x => Nat.descend step (step x)
     
 /-- Part 2. -/
-def part2 (input : String) : String := Id.run do
-  let start : State _ := { rem := (toPositions input).toVector }
-  toString (Nat.descend step start).cnt
+def part2' (input : String) : String :=
+  let start : Route _ := { tail := (toPositions input).toVector }
+  toString (Nat.descend step start).dist
 
-#guard part2 "rybryb" == "32"
-#guard part2 "vrvbvg" == "33"
+def count (input : String) : Vector Nat 6 :=
+  (toPositions input).foldl
+    (λ v (x : Fin 6) => v.set x (v[x] + 1))
+    #v[0, 0, 0, 0, 0, 0]
+
+def part2 (input : String) : String := Id.run do
+  let counts := count input
+  List.finRange 6 |>.map (λ i => -i)
+  |>.foldl
+    (λ (p : Pos) i => 
+      if counts[i] > 0
+        then ⟨i, p.dist + 6 * (counts[i] - 1) + Δ p.curr i⟩
+        else p
+    )
+    ({} : Pos)
+  |>.dist |> toString
+
+
+#guard part2' "rybryb" == part2 "rybryb"
+#guard part2' "vrvbvg" == "33"
 #guard part2 "roygbvroygbvroygbv" == "103"
 
 /-- Both parts, registered in `Aoc.Y26.days`. -/

@@ -21,7 +21,8 @@ def toPositions (input: String) : Array (Fin 6) :=
   |>.toArray
 
 def Δ (curr next : Fin 6) : Nat :=
-  (next - curr - 1).val + 1
+  let d := (next - curr).val
+  if d == 0 then 6 else d
 
 /-- Part 1. -/
 def part1 (input : String) : String :=

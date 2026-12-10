@@ -75,24 +75,17 @@ def countSizes (g : Grid) (p : Point) : Nat :=
   |>.countP (λ d => getSquare p d 0 |> checkPoints g)
 
 
-#eval toGrid e1 |>.render
-#eval countSizes (toGrid e1) (1, 1)
-#eval List.range 0|>.countP (λ _ => true)
-#eval let g := toGrid e1; let p := (0, 0);
-  (g.height - p.fst - 1, g.width - p.snd - 1)
 
 /-- Part 1. -/
 def part1 (input : String) : String :=
   let g := toGrid input;
-  List.range (g.height - 1)
-  |>.map (λ h => List.range (g.width - 1)
-    |>.map (λ w => countSizes g (h, w))
+  (0...(g.height - 1)).toList.map (
+    λ h => (0...(g.width - 1)).toList.map (
+      λ w => countSizes g (h, w))
     |>.sum)
   |>.sum
   |> toString
 
-#eval e4
-#eval part1 e4
 
 def countSizesAndRotations (g : Grid) (p : Point) : Nat :=
   let maxHeight := g.height - p.fst;
@@ -105,9 +98,9 @@ def countSizesAndRotations (g : Grid) (p : Point) : Nat :=
 /-- Part 2. -/
 def part2 (input : String) : String :=
   let g := toGrid input;
-  List.range (g.height - 1)
-  |>.map (λ h => List.range (g.width - 1)
-    |>.map (λ w => countSizesAndRotations g (h, w))
+  (0...(g.height - 1)).toList.map (
+    λ h => (0...(g.width - 1)).toList.map (
+      λ w => countSizesAndRotations g (h, w))
     |>.sum)
   |>.sum
   |> toString

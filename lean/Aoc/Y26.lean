@@ -4,10 +4,11 @@ import Aoc.Y26.Day01
 import Aoc.Y26.Day02
 import Aoc.Y26.Day03
 import Aoc.Y26.Day04
+import Aoc.Y26.Day05
 
 namespace Aoc.Y26
 
 /-- Every day, by number. -/
-def days : List (Nat × Solution) := [(1, Day01.solution), (2, Day02.solution), (3, Day03.solution), (4, Day04.solution)]
+def days : List (Nat × Solution) := [(1, Day01.solution), (2, Day02.solution), (3, Day03.solution), (4, Day04.solution), (5, Day05.solution)]
 
 end Aoc.Y26

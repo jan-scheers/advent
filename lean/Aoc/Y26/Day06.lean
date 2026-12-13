@@ -38,11 +38,7 @@ def toGraph (input : String ) : Graph :=
         return acc
     ) {}
 
-#eval toGraph ex
-
 abbrev Grid := Array (Array Nat)
-
-
 
 def toGrid (g : Graph) : Grid :=
   let first := firstRow g
@@ -85,8 +81,6 @@ def toGrid (g : Graph) : Grid :=
           row := row.set! i ptr
         return row
 
-#eval toGraph ex |> toGrid
-
 /-- Part 1. -/
 def part1 (input : String) : String :=
   let g := toGraph input
@@ -99,24 +93,16 @@ instance : Add Point := ⟨λ (a, b) (c, d) => (a + c, b + d)⟩
 instance : Sub Point := ⟨λ (a, b) (c, d) => (a - c, b - d)⟩ 
 abbrev Tf := Point -> Point
 
-def flip : List Tf :=
-  [
-    λ (x, y) => (x,   y), 
-    λ (x, y) => (y,   x)
-  ]
 
-def rot : Nat -> List Tf
-  | n => [
-    λ (x, y) => (x,   y),
-    λ (x, y) => (n-y, x), 
-    λ (x, y) => (n-x, n-y),
-    λ (x, y) => (y,   n-x)
-  ]
+def rot : Tf := λ (x, y) => (-y, x)
 
-def orientations : Nat -> List Tf
-  | n => flip.flatMap 
-    λ f => rot n |>.map
-      λ g => f ∘ g
+def rots : List Tf :=
+  (0...4).toList.map λ k => Nat.repeat (λ f => rot ∘ f) k id
+
+def flips : List Tf := [id, λ (x, y) => (y, x)]
+
+def orientations : List Tf :=
+  flips.flatMap λ f => rots.map λ g => f ∘ g
 
 
 def findCoord (g : Grid) (n : Nat) : Point :=
@@ -130,16 +116,15 @@ def findCoord (g : Grid) (n : Nat) : Point :=
 
 /-- Part 2. -/
 def part2 (input : String) : String :=
-  let graph := toGraph input
-  let grid := toGrid <| graph
+  let grid := toGrid <| toGraph input
   let year := findCoord grid 2026;
   let targets : List Point := [(47, 30), (29, 59), (56, 35)]
   let current : List Point := [1, 2, 3].map (findCoord grid ·)
   Id.run do
-    for orient in orientations (graph.n - 1) do
-      let deltas := targets.zip current |>.map (λ (t, c) => t - orient c);
-      if deltas[1...*].toList.all λ d => d == deltas[0]!
-      then return orient year + deltas[0]! |> toString
+    for ω in orientations do
+      let δ :: deltas := targets.zip current |>.map λ (t, c) => t - ω c | unreachable!
+      if deltas.all (· == δ)
+      then return ω year + δ |> toString
     "nope"
 
 /-- Both parts, registered in `Aoc.Y26.days`. -/
